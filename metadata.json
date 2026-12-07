@@ -1,0 +1,6 @@
+{
+  "name": "Sahulat Services Platform",
+  "description": "Trusted on-demand home and technical services marketplace with verified providers, live job tracking, idempotent wallet payments, and analytics.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
