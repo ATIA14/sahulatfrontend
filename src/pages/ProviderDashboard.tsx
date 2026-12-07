@@ -4,7 +4,7 @@ import { AlertTriangle, ArrowRight, CheckCircle2, Receipt, RefreshCw, ShieldAler
 import api from '../api/axios';
 import StatusTimeline from '../components/StatusTimeline';
 import VerifiedBadge from '../components/VerifiedBadge';
-import { useAuth } from '../context/AuthContext';
+import { useAuth } from '../context/useAuth';
 import { Booking, BookingStatus } from '../types';
 
 const NEXT_STATUS: Partial<Record<BookingStatus, BookingStatus>> = {

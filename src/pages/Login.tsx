@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { Eye, EyeOff, LogIn } from 'lucide-react';
-import { useAuth } from '../context/AuthContext';
+import { getApiErrorMessage } from '../api/axios';
+import { useAuth } from '../context/useAuth';
 import { getHomePathForRole } from '../components/ProtectedRoute';
 
 export default function Login() {
@@ -21,10 +22,7 @@ export default function Login() {
       const from = (location.state as { from?: string } | null)?.from;
       navigate(from || getHomePathForRole(user.role), { replace: true });
     } catch (err: unknown) {
-      const msg =
-        (err as { response?: { data?: { message?: string } } })?.response?.data?.message ||
-        'Sign in failed. Please check your credentials.';
-      setError(msg);
+      setError(getApiErrorMessage(err, 'Sign in failed. Please check your credentials.'));
     }
   };
 

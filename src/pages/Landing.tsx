@@ -4,7 +4,7 @@ import { ArrowRight, CheckCircle2, Clock, MapPin, ShieldCheck, Wallet } from 'lu
 import api from '../api/axios';
 import ServiceArtwork from '../components/ServiceArtwork';
 import VerifiedBadge from '../components/VerifiedBadge';
-import { useAuth } from '../context/AuthContext';
+import { useAuth } from '../context/useAuth';
 import { ServiceItem, VerifiedProvider } from '../types';
 import { getHomePathForRole } from '../components/ProtectedRoute';
 

@@ -14,7 +14,7 @@ import { v4 as uuidv4 } from 'uuid';
 import api from '../api/axios';
 import StatusTimeline from '../components/StatusTimeline';
 import VerifiedBadge from '../components/VerifiedBadge';
-import { useAuth } from '../context/AuthContext';
+import { useAuth } from '../context/useAuth';
 import { Booking, ServiceItem, Transaction, VerifiedProvider } from '../types';
 
 const STATUS_FILTERS = [

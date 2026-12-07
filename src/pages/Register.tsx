@@ -1,8 +1,8 @@
 import React, { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { KeyRound, UserPlus } from 'lucide-react';
-import api from '../api/axios';
-import { useAuth } from '../context/AuthContext';
+import api, { getApiErrorMessage } from '../api/axios';
+import { useAuth } from '../context/useAuth';
 import { getHomePathForRole } from '../components/ProtectedRoute';
 import { UserRole } from '../types';
 
@@ -59,10 +59,7 @@ export default function Register() {
         navigate(getHomePathForRole(user.role), { replace: true });
       }
     } catch (err: unknown) {
-      const msg =
-        (err as { response?: { data?: { message?: string } } })?.response?.data?.message ||
-        'Registration failed. Please review your details.';
-      setError(msg);
+      setError(getApiErrorMessage(err, 'Registration failed. Please review your details.'));
     }
   };
 

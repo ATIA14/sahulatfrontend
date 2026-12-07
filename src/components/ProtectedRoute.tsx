@@ -1,6 +1,6 @@
 import React from 'react';
 import { Navigate, useLocation } from 'react-router-dom';
-import { useAuth } from '../context/AuthContext';
+import { useAuth } from '../context/useAuth';
 import { UserRole } from '../types';
 
 interface ProtectedRouteProps {
@@ -20,8 +20,16 @@ export function getHomePathForRole(role: UserRole): string {
 }
 
 export default function ProtectedRoute({ allowedRoles, children }: ProtectedRouteProps) {
-  const { user } = useAuth();
+  const { user, loading } = useAuth();
   const location = useLocation();
+
+  if (loading && !user) {
+    return (
+      <div className="min-h-[50vh] flex items-center justify-center text-sm text-slate-500">
+        Restoring your session...
+      </div>
+    );
+  }
 
   if (!user) {
     return <Navigate to="/login" state={{ from: location.pathname }} replace />;

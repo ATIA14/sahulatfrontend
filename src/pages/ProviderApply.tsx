@@ -3,7 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { CheckCircle2, FileText, Upload, XCircle } from 'lucide-react';
 import api from '../api/axios';
 import VerifiedBadge from '../components/VerifiedBadge';
-import { useAuth } from '../context/AuthContext';
+import { useAuth } from '../context/useAuth';
 
 const SPECIALTIES = [
   'Electrical',

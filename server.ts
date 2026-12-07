@@ -76,7 +76,8 @@ async function startServer() {
     const vite = await createViteServer({
       server: {
         middlewareMode: true,
-        hmr: process.env.DISABLE_HMR === 'true' ? false : { server },
+        hmr: process.env.DISABLE_HMR !== 'true',
+        ws: process.env.DISABLE_HMR === 'true' ? false : { server },
       },
       appType: 'spa',
     });
@@ -89,20 +90,35 @@ async function startServer() {
     });
   }
 
-  server.listen(env.PORT, '0.0.0.0', () => {
-    console.log(`Sahulat Services server listening on http://localhost:${env.PORT}`);
+  let listenPort = env.PORT;
+  const maxPort = Math.min(env.PORT + 10, 65535);
+
+  server.once('listening', () => {
+    console.log(`Sahulat Services server listening on http://localhost:${listenPort}`);
   });
 
+  const startListening = () => {
+    server.listen(listenPort, '0.0.0.0');
+  };
+
   server.on('error', (err: NodeJS.ErrnoException) => {
+    if (err.code === 'EADDRINUSE' && listenPort < maxPort) {
+      listenPort += 1;
+      console.warn(`Port ${listenPort - 1} is busy, trying ${listenPort}...`);
+      setTimeout(startListening, 100);
+      return;
+    }
     if (err.code === 'EADDRINUSE') {
       console.error(
-        `Port ${env.PORT} is already in use. Stop the process using it, or run with a different port (PowerShell: $env:PORT=3001; npm run dev).`
+        `Ports ${env.PORT}-${maxPort} are all in use. Stop an old "npm run dev" process and try again.`
       );
       process.exit(1);
     }
     console.error('Server failed to start:', err);
     process.exit(1);
   });
+
+  startListening();
 }
 
 startServer();

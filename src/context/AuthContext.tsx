@@ -1,39 +1,12 @@
-import React, { createContext, useCallback, useContext, useEffect, useState } from 'react';
-import api, { setAuthToken } from '../api/axios';
-import { NotificationItem, User, UserRole } from '../types';
-
-interface RegisterPayload {
-  name: string;
-  email: string;
-  password: string;
-  role: UserRole;
-  area: string;
-  phone?: string;
-  adminInviteCode?: string;
-}
-
-interface AuthContextValue {
-  user: User | null;
-  token: string | null;
-  loading: boolean;
-  notifications: NotificationItem[];
-  unreadCount: number;
-  login: (email: string, password: string) => Promise<User>;
-  register: (payload: RegisterPayload) => Promise<User>;
-  logout: () => void;
-  refreshUser: () => Promise<void>;
-  updateWalletBalance: (balance: number) => void;
-  fetchNotifications: () => Promise<void>;
-  markNotificationRead: (id: string) => Promise<void>;
-  markAllNotificationsRead: () => Promise<void>;
-}
-
-const AuthContext = createContext<AuthContextValue | undefined>(undefined);
+import React, { useCallback, useEffect, useState } from 'react';
+import api, { getAuthToken, setAuthToken } from '../api/axios';
+import { NotificationItem, User } from '../types';
+import { AuthContext, RegisterPayload } from './authStore';
 
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
-  const [token, setToken] = useState<string | null>(null);
-  const [loading, setLoading] = useState(false);
+  const [token, setToken] = useState<string | null>(() => getAuthToken());
+  const [loading, setLoading] = useState(() => Boolean(getAuthToken()));
   const [notifications, setNotifications] = useState<NotificationItem[]>([]);
   const [unreadCount, setUnreadCount] = useState(0);
 
@@ -49,6 +22,33 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       // Silently ignore transient polling errors
     }
   }, [token]);
+
+  useEffect(() => {
+    const savedToken = getAuthToken();
+    if (!savedToken) return;
+
+    let active = true;
+    setLoading(true);
+    api
+      .get<{ user: User }>('/auth/me')
+      .then(({ data }) => {
+        if (active) setUser(data.user);
+      })
+      .catch(() => {
+        setAuthToken(null);
+        if (active) {
+          setToken(null);
+          setUser(null);
+        }
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+
+    return () => {
+      active = false;
+    };
+  }, []);
 
   useEffect(() => {
     if (!token) {
@@ -150,12 +150,4 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       {children}
     </AuthContext.Provider>
   );
-}
-
-export function useAuth(): AuthContextValue {
-  const ctx = useContext(AuthContext);
-  if (!ctx) {
-    throw new Error('useAuth must be used inside AuthProvider');
-  }
-  return ctx;
 }

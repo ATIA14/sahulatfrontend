@@ -3,7 +3,7 @@ import { Link, useParams } from 'react-router-dom';
 import { ArrowLeft, CheckCircle2, Printer } from 'lucide-react';
 import api from '../api/axios';
 import VerifiedBadge from '../components/VerifiedBadge';
-import { useAuth } from '../context/AuthContext';
+import { useAuth } from '../context/useAuth';
 import { getHomePathForRole } from '../components/ProtectedRoute';
 import { Booking, Transaction } from '../types';
 
