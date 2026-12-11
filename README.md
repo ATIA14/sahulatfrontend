@@ -83,6 +83,28 @@ Required environment variables:
 4. For persistence, attach a volume at `/app/backend` (covers `data/` and
    `uploads/`).
 
+### Troubleshooting: platform asks for Yarn
+
+This project uses **npm** only (`package-lock.json`, `packageManager: npm`).
+If a host says it is looking for Yarn, its install/build settings are still
+pointing at the wrong package manager. Set them manually:
+
+| Setting | Value |
+| --- | --- |
+| Root Directory | repository root (leave empty / `/`) |
+| Install Command | `npm ci --include=dev` |
+| Build Command | `npm run build` |
+| Start Command | `npm start` |
+| Output Directory (static hosts) | `dist` |
+
+- **Render:** Settings -> Build & Deploy, then save and redeploy. Using the
+  Blueprint (`render.yaml`) applies these automatically.
+- **Railway:** Settings -> Build, or delete and redeploy the service so
+  `railway.json` is picked up.
+- **Vercel:** Settings -> Build & Development Settings, then redeploy.
+
+`bun.lock` was removed so hosts do not auto-detect Bun/Yarn instead of npm.
+
 ### Docker
 
 ```bash
