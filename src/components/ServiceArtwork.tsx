@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Hammer, Paintbrush, Sparkles, Wrench, Zap, Wind } from 'lucide-react';
+import { assetUrl } from '../utils/assetUrl';
 
 interface ServiceArtworkProps {
   imageUrl?: string;
@@ -40,7 +41,7 @@ export default function ServiceArtwork({
     return (
       <div className={`relative overflow-hidden bg-slate-100 ${className}`}>
         <img
-          src={imageUrl}
+          src={assetUrl(imageUrl)}
           alt={title}
           referrerPolicy="no-referrer"
           onError={() => setImgError(true)}

@@ -7,6 +7,7 @@ import VerifiedBadge from '../components/VerifiedBadge';
 import { useAuth } from '../context/useAuth';
 import { ServiceItem, VerifiedProvider } from '../types';
 import { getHomePathForRole } from '../components/ProtectedRoute';
+import { assetUrl } from '../utils/assetUrl';
 
 export default function Landing() {
   const { user } = useAuth();
@@ -98,7 +99,7 @@ export default function Landing() {
             <div className="lg:col-span-6">
               <div className="h-full min-h-[280px] rounded-xl overflow-hidden border border-slate-200 bg-slate-100">
                 <img
-                  src="/src/assets/images/hero_home_technician_1796621841263.jpg"
+                  src={assetUrl('/src/assets/images/hero_home_technician_1796621841263.jpg')}
                   alt="Verified Sahulat technician inspecting a modern residential circuit panel"
                   referrerPolicy="no-referrer"
                   className="w-full h-full object-cover"

@@ -9,7 +9,13 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
 export default defineConfig(() => {
+  // GitHub Pages serves project sites from /<repo-name>/, so the workflow sets
+  // VITE_BASE_PATH. Everywhere else (local dev, Vercel) the base stays '/'.
+  const rawBase = process.env.VITE_BASE_PATH?.trim() || '/';
+  const base = rawBase.endsWith('/') ? rawBase : `${rawBase}/`;
+
   return {
+    base,
     plugins: [
       react(),
       tailwindcss(),
@@ -28,6 +34,13 @@ export default defineConfig(() => {
           const distAssets = path.resolve(distDir, 'src/assets');
           if (fs.existsSync(distDir) && fs.existsSync(srcAssets)) {
             fs.cpSync(srcAssets, distAssets, {recursive: true, force: true});
+          }
+          // GitHub Pages needs a 404.html to serve SPA deep links (e.g.
+          // /receipt/123) through the client-side router.
+          const indexFile = path.resolve(distDir, 'index.html');
+          if (fs.existsSync(indexFile)) {
+            fs.copyFileSync(indexFile, path.resolve(distDir, '404.html'));
+            fs.writeFileSync(path.resolve(distDir, '.nojekyll'), '');
           }
         },
       },

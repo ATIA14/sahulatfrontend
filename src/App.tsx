@@ -12,9 +12,13 @@ import ProviderDashboard from './pages/ProviderDashboard';
 import Register from './pages/Register';
 
 export default function App() {
+  // Vite exposes the deployment base (e.g. "/sahulatfrontend/" on GitHub
+  // Pages). React Router needs it without the trailing slash.
+  const basename = import.meta.env.BASE_URL.replace(/\/+$/, '') || '/';
+
   return (
     <AuthProvider>
-      <BrowserRouter>
+      <BrowserRouter basename={basename}>
         <div className="min-h-screen flex flex-col bg-slate-50 text-slate-900">
           <Navbar />
           <main className="flex-1">
