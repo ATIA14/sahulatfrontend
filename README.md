@@ -41,6 +41,32 @@ separately. To connect the deployed frontend to it:
 `/api`; `/api` is appended automatically when needed. For local development,
 leave it empty to use the relative `/api` path.
 
+## Deploy Frontend (Vercel)
+
+The repository is already on GitHub:
+https://github.com/ATIA14/sahulatfrontend
+
+Vercel configuration is committed in `vercel.json`, so it uses npm (not Yarn),
+builds with `npm run build`, publishes `dist/`, and routes deep links to
+`index.html`.
+
+### New Vercel project
+
+1. Open https://vercel.com/new and import `ATIA14/sahulatfrontend`.
+2. Framework Preset: **Vite** (auto-detected).
+3. Add `VITE_API_URL` under **Environment Variables** if the backend is
+   deployed (e.g. `https://sahulat-api.onrender.com`).
+4. Click **Deploy**.
+
+### Existing Vercel project (fixes the Yarn error)
+
+1. Project -> **Settings -> Build & Development Settings**.
+2. Set **Install Command** to `npm ci --include=dev`, **Build Command** to
+   `npm run build`, **Output Directory** to `dist`, and **Root Directory** to
+   the repository root.
+3. Save, then **Deployments -> Redeploy**. Alternatively, pushing a commit
+   makes Vercel pick up `vercel.json` on the next deployment.
+
 ## Deploy Backend (Render or Railway)
 
 The backend is an Express + SQLite server. `render.yaml`, `railway.json`, and
