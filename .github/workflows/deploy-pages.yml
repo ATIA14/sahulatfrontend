@@ -36,6 +36,10 @@ jobs:
           # Project Pages are served from /<repo-name>/, so assets and the
           # router basename must include that prefix.
           VITE_BASE_PATH: /${{ github.event.repository.name }}/
+          # Optional: set a repo variable (Settings -> Secrets and variables
+          # -> Actions -> Variables) named VITE_API_URL with the deployed
+          # backend origin, e.g. https://sahulat-api.onrender.com
+          VITE_API_URL: ${{ vars.VITE_API_URL }}
         run: npm run build
 
       - name: Configure GitHub Pages

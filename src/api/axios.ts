@@ -40,13 +40,31 @@ export function getApiErrorMessage(err: unknown, fallback: string): string {
   const serverMessage = axiosError.response?.data?.message;
   if (serverMessage) return serverMessage;
   if (axiosError.request) {
-    return 'Server se connection nahi ban pa raha. Check karein ke npm run dev chal raha hai aur app http://localhost:3001 par khula hai.';
+    return 'Server se connection nahi ban pa raha. Check karein ke backend chal raha hai aur VITE_API_URL sahi set hai.';
   }
   return fallback;
 }
 
+/**
+ * Backend API base URL.
+ *
+ * - Local/dev (default): "/api" so the Express server proxy/Vite handles it.
+ * - Production: set VITE_API_URL to the deployed backend origin, e.g.
+ *   "https://sahulat-api.onrender.com". "/api" is appended automatically
+ *   unless the value already ends with "/api".
+ */
+function resolveApiBaseUrl(): string {
+  const configured = (import.meta.env.VITE_API_URL as string | undefined)?.trim();
+  if (!configured) return '/api';
+
+  const withoutTrailingSlash = configured.replace(/\/+$/, '');
+  return withoutTrailingSlash.endsWith('/api')
+    ? withoutTrailingSlash
+    : `${withoutTrailingSlash}/api`;
+}
+
 const api = axios.create({
-  baseURL: '/api',
+  baseURL: resolveApiBaseUrl(),
   timeout: 15000,
 });
 
