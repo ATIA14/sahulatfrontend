@@ -40,3 +40,58 @@ separately. To connect the deployed frontend to it:
 `VITE_API_URL` can be either the backend origin or a full API base ending in
 `/api`; `/api` is appended automatically when needed. For local development,
 leave it empty to use the relative `/api` path.
+
+## Deploy Backend (Render or Railway)
+
+The backend is an Express + SQLite server. `render.yaml`, `railway.json`, and
+`Dockerfile` are included so it can be deployed without extra build setup.
+
+Required environment variables:
+
+| Variable | Value |
+| --- | --- |
+| `NODE_ENV` | `production` |
+| `PORT` | Platform-provided (falls back to `3001`) |
+| `APP_URL` | `https://atia14.github.io` (frontend origin for CORS) |
+| `JWT_SECRET` | Long random secret |
+| `ADMIN_INVITE_CODE` | Code needed to register an admin |
+
+### Render (Blueprint)
+
+1. Render Dashboard -> **New -> Blueprint** -> select this GitHub repo.
+2. It reads `render.yaml`, creates the `sahulat-api` web service, and asks for
+   `ADMIN_INVITE_CODE`.
+3. Deploy, then copy the service URL (e.g.
+   `https://sahulat-api.onrender.com`) into the GitHub Actions variable
+   `VITE_API_URL` and re-run the frontend workflow.
+4. Health check: `https://<service-url>/api/health`.
+5. Optional demo users: open the Render **Shell** and run
+   `SEED_PASSWORD=<password> npm run seed`.
+
+> Render's free plan has an ephemeral filesystem, so SQLite data and uploaded
+> documents reset on redeploy/restart. For persistence, upgrade to a paid
+> instance and mount a disk at `/opt/render/project/src/backend` (covers
+> `data/` and `uploads/`).
+
+### Railway
+
+1. Railway -> **New Project -> Deploy from GitHub repo**.
+2. It reads `railway.json`, then add the environment variables from the table
+   above under **Variables**.
+3. Generate a public domain, then set that URL as `VITE_API_URL` in GitHub and
+   re-run the frontend workflow.
+4. For persistence, attach a volume at `/app/backend` (covers `data/` and
+   `uploads/`).
+
+### Docker
+
+```bash
+docker build -t sahulat-api .
+docker run -p 3001:3001 \
+  -e APP_URL=https://atia14.github.io \
+  -e JWT_SECRET=change-me \
+  -e ADMIN_INVITE_CODE=sahulat123 \
+  -e NODE_ENV=production \
+  -v sahulat-data:/app/backend \
+  sahulat-api
+```
