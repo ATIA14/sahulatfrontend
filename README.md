@@ -20,6 +20,26 @@ View your app in AI Studio: https://ai.studio/apps/1495c5dc-32ae-4a08-a802-073c9
 3. Run the app:
    `npm run dev`
 
+## Project Structure
+
+The application code lives in exactly **two files**:
+
+| File | Purpose |
+| --- | --- |
+| `frontend.tsx` | Entire React + TypeScript UI: types, API client, auth context, components, pages, and app bootstrap |
+| `server.ts` | Entire Express backend: env config, SQLite schema/seed, middleware, controllers, routes, and server bootstrap |
+
+Supporting files that must stay (required by the runtime/build, not app code):
+
+- `index.html` — Vite entry that loads `/frontend.tsx`
+- `index.css` — Tailwind entry stylesheet imported by `frontend.tsx`
+- `src/assets/` — images referenced by the UI
+- `backend/data/` and `backend/uploads/` — runtime SQLite database and uploaded documents
+- `package.json`, `vite.config.ts`, `tsconfig.json` — build/tool configuration
+
+Seed the demo users with `SEED_PASSWORD=<password> npm run seed` (which runs
+`tsx server.ts --seed`).
+
 ## Deploy Frontend (GitHub Pages)
 
 Pushing to `main` automatically builds and deploys the frontend via
